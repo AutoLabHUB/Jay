@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Nex-a • BeConnected World Mobile App Proposal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta
+          name="description"
+          content="Proposal from Nex-a Technology Solutions for a BeConnected World Mobile App (iOS + Android) using a native web-to-app wrapper approach for Brilliant Directories."
+  />
+
+  <!-- Instrument Sans -->
+  <link
+          href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap"
+          rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --bg: #0b0c12;
+      --ink: #030027;
+      --card: #ffffff;
+      --muted: #6b7280;
+      --border-subtle: #e5e7eb;
+      --accent: #74f0a0;
+      --accent-soft: #a8ff6a;
+      --accent-dark: #0e9f4a;
+      --banner-grad: linear-gradient(135deg, #ffffff, #98efb3 40%, #74f0a0);
+      --shadow-soft: 0 18px 45px rgba(0, 0, 0, 0.18);
+      --radius-xl: 18px;
+      --radius-2xl: 24px;
+      --radius-pill: 999px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Instrument Sans", system-ui, -apple-system,
+      BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #111827 0, #030712 38%, #020308 100%);
+      color: #020617;
+      -webkit-font-smoothing: antialiased;
+      font-size: 16px;
+    }
+
+    a { color: #111827; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .page-wrap {
+      min-height: 100vh;
+      padding: 40px 18px 56px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .shell { width: 100%; max-width: 1520px; }
+
+    /* Banner */
+    .banner {
+      position: relative;
+      border-radius: var(--radius-2xl);
+      padding: 32px 26px;
+      margin-bottom: 28px;
+      background-image: var(--banner-grad);
+      color: #020617;
+      box-shadow: 0 18px 50px rgba(12, 148, 136, 0.28);
+      overflow: hidden;
+    }
+    .banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top right, rgba(255, 255, 255, 0.35) 0, transparent 60%);
+      opacity: 0.6;
+      pointer-events: none;
+    }
+    .banner-inner {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 1;
+    }
+    .banner-title {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+    .banner-sub {
+      font-size: 15px;
+      max-width: 720px;
+      opacity: 0.9;
+      line-height: 1.6;
+    }
+    .banner-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 8px;
+      font-size: 14px;
+    }
+    .banner-logo { height: 42px; width: auto; }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: var(--radius-pill);
+      padding: 7px 11px;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    .meta-label {
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #4b5563;
+    }
+    .meta-value {
+      font-weight: 500;
+      color: #111827;
+    }
+
+    /* Layout: TOC + content */
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 270px) minmax(0, 1fr);
+      gap: 26px;
+      align-items: flex-start;
+    }
+    @media (max-width: 880px) {
+      .layout { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    /* TOC */
+    .toc-card {
+      position: sticky;
+      top: 24px;
+      background: rgba(15, 23, 42, 0.96);
+      border-radius: var(--radius-xl);
+      padding: 18px 18px 20px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.32);
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      color: #e5e7eb;
+    }
+    .toc-title {
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: #9ca3af;
+      margin-bottom: 10px;
+    }
+    .toc-list {
+      list-style: none;
+      margin: 0 0 12px;
+      padding: 0;
+      font-size: 14px;
+    }
+    .toc-list li { margin-bottom: 7px; }
+    .toc-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      color: #e5e7eb;
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    }
+    .toc-link span.bullet {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #4b5563;
+      flex-shrink: 0;
+    }
+    .toc-link:hover {
+      background: rgba(55, 65, 81, 0.85);
+      border-color: rgba(148, 163, 184, 0.6);
+    }
+    .toc-link.active {
+      background: rgba(163, 230, 53, 0.08);
+      border-color: #22c55e;
+      color: #bbf7d0;
+    }
+    .toc-link.active span.bullet { background: #22c55e; }
+
+    .toc-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 12px;
+      color: #9ca3af;
+    }
+    .toc-footer strong { color: #e5e7eb; font-weight: 600; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.05);
+      font-size: 13px;
+      color: #4b5563;
+    }
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #22c55e;
+    }
+
+    /* Main content */
+    .content {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-soft);
+      padding: 22px 22px 24px;
+      border: 1px solid rgba(15, 23, 42, 0.05);
+    }
+    .section {
+      position: relative;
+      border-radius: var(--radius-xl);
+      display: grid;
+      grid-template-columns: 7px minmax(0, 1fr);
+      overflow: hidden;
+    }
+    .section-stripe { background: var(--accent); }
+    .section-body { padding-left: 18px; }
+    .section-heading {
+      font-size: 20px;
+      margin: 0 0 10px;
+      font-weight: 650;
+      color: #0f172a;
+    }
+    .section-sub {
+      font-size: 18px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .section-content {
+      font-size: 16px;
+      color: #111827;
+      line-height: 1.7;
+    }
+    .section-content p { margin: 0 0 12px; }
+    .section-content ul { margin: 0 0 10px 20px; padding: 0; }
+    .section-content li { margin-bottom: 4px; }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 22px;
+    }
+    @media (max-width: 720px) {
+      .two-col { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    /* Pricing cards */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 980px) {
+      .pricing-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    .pricing-card {
+      border-radius: 18px;
+      border: 1px solid var(--border-subtle);
+      padding: 16px 16px 18px;
+      background: #f9fafb;
+      position: relative;
+      font-size: 14px;
+    }
+    .pricing-card.recommended {
+      border-color: var(--accent);
+      box-shadow: 0 18px 40px rgba(34, 197, 94, 0.22);
+      background: #ecfdf3;
+    }
+    .pricing-label {
+      font-size: 14px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: #6b7280;
+      margin-bottom: 4px;
+    }
+    .pricing-name {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #0f172a;
+    }
+    .pricing-price {
+      font-size: 18px;
+      font-weight: 650;
+      margin-bottom: 6px;
+      color: #111827;
+    }
+    .pricing-note {
+      font-size: 15px;
+      color: #4b5563;
+      margin-bottom: 6px;
+    }
+    .pricing-list {
+      font-size: 15px;
+      padding-left: 20px;
+      margin: 0 0 8px;
+    }
+    .pricing-tag {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #111827;
+      color: #f9fafb;
+    }
+
+    /* Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 16px;
+    }
+    table thead { background: #f3f4f6; }
+    table th, table td {
+      padding: 8px 9px;
+      text-align: left;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    table th {
+      font-weight: 600;
+      font-size: 14px;
+      color: #4b5563;
+    }
+    table td { color: #111827; }
+
+    /* Buttons */
+    .actions-row {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid #020617;
+      background: #020617;
+      color: #f9fafb;
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.12s ease, color 0.12s ease, transform 0.08s ease, box-shadow 0.12s ease;
+    }
+    .btn:hover {
+      background: #020617;
+      color: #ffffff;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      transform: translateY(-1px);
+      text-decoration: none;
+    }
+    .btn.outline {
+      background: transparent;
+      color: #020617;
+      border-color: #020617;
+    }
+    .btn.outline:hover {
+      background: #020617;
+      color: #f9fafb;
+    }
+
+    /* Callout box */
+    .callout {
+      border-radius: 18px;
+      border: 1px dashed rgba(22, 163, 74, 0.5);
+      background: #ecfdf3;
+      padding: 14px 14px 16px;
+      font-size: 14px;
+      color: #14532d;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin-top: 10px;
+    }
+    .callout-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: #bbf7d0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+
+<body>
+<div class="page-wrap">
+  <div class="shell">
+
+    <header class="banner">
+      <div class="banner-inner">
+
+        <!-- Logo Row -->
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+          <img
+                  src="https://static.wixstatic.com/media/f71431_61430c2cad9d4aa3b3c60140cf727352~mv2.png"
+                  alt="Nex-a Technology Solutions"
+                  class="banner-logo"
+          />
+          <div class="meta-pill">
+            <span class="meta-label">Client</span>
+            <span class="meta-value">Biz Box Pro</span>
+          </div>
+        </div>
+
+        <h1 class="banner-title">
+          Proposal - BeConnected World Mobile App
+        </h1>
+
+
+        <div class="banner-meta">
+          <div class="meta-pill">
+            <span class="meta-label">Prepared by</span>
+            <span class="meta-value">Nex-a Technology Solutions</span>
+          </div>
+          <div class="meta-pill">
+            <span class="meta-label">Contact</span>
+            <span class="meta-value">hello@nex-a.com.au</span>
+          </div>
+        </div>
+
+      </div>
+    </header>
+
+    <main class="layout">
+      <!-- TOC -->
+      <aside class="toc-card">
+        <div class="toc-title">On this page</div>
+        <ul class="toc-list">
+
+          <li>
+            <a class="toc-link" data-target="status">
+              <span class="bullet"></span>
+              <span>1. Current Status</span>
+            </a>
+          </li>
+          <li>
+            <a class="toc-link" data-target="objective">
+              <span class="bullet"></span>
+              <span>2. Objective</span>
+            </a>
+          </li>
+          <li>
+            <a class="toc-link" data-target="solution">
+              <span class="bullet"></span>
+              <span>3. Recommended Solution</span>
+            </a>
+          </li>
+          <li>
+            <a class="toc-link" data-target="scope">
+              <span class="bullet"></span>
+              <span>4. Scope of Work</span>
+            </a>
+          </li>
+          <li>
+            <a class="toc-link" data-target="timeline">
+              <span class="bullet"></span>
+              <span>5. Timeline</span>
+            </a>
+          </li>
+          <li>
+            <a class="toc-link" data-target="investment">
+              <span class="bullet"></span>
+              <span>6. Investment</span>
+            </a>
+          </li>
+          <li>
+            <a class="toc-link" data-target="ongoing">
+              <span class="bullet"></span>
+              <span>7. Ongoing Costs (Paid Directly by Client)</span>
+            </a>
+          </li>
+          <li>
+            <a class="toc-link" data-target="pros-cons">
+              <span class="bullet"></span>
+              <span>8. Pros &amp; Considerations</span>
+            </a>
+          </li>
+
+        </ul>
+
+
+      </aside>
+
+      <!-- Content -->
+      <section class="content">
+
+        <!-- EXACT TEXT (unchanged) — sectioned -->
+
+        <article id="status" class="card section">
+          <div class="section-stripe"></div>
+          <div class="section-body">
+            <h2 class="section-heading">Current Status</h2>
+            <div class="section-content">
+              <ul>
+                <li>NDA <strong>signed</strong></li>
+                <li>Brilliant Directories <strong>access granted</strong></li>
+                <li>Discovery phase <strong>completed / in progress</strong></li>
+                <li>Ready to proceed to build</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <article id="objective" class="card section">
+          <div class="section-stripe"></div>
+          <div class="section-body">
+            <h2 class="section-heading">Objective</h2>
+            <div class="section-content">
+              <p>Deliver a <strong>real iOS and Android app</strong> for BeConnected World that:</p>
+              <ul>
+                <li>Keeps members logged in</li>
+                <li>Enables instant referrals during live networking</li>
+                <li>Provides full access to the existing member dashboard</li>
+                <li>Uses the current Brilliant Directories platform without rebuilds</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <article id="solution" class="card section">
+          <div class="section-stripe"></div>
+          <div class="section-body">
+            <h2 class="section-heading">Recommended Solution</h2>
+            <div class="section-content">
+              <p><strong>Native Web-to-App Wrapper (iOS &amp; Android)</strong></p>
+              <p>We will convert the existing Brilliant Directories site into a <strong>native mobile application</strong> using a secure WebView wrapper.</p>
+              <p>This approach:</p>
+              <ul>
+                <li>Preserves all current features, automations, and CRM integrations</li>
+                <li>Provides an App Store–ready experience (not “save to home screen”)</li>
+                <li>Minimises cost, risk, and delivery time</li>
+                <li>Allows future enhancements (push notifications, deep links)</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <article id="scope" class="card section">
+          <div class="section-stripe"></div>
+          <div class="section-body">
+            <h2 class="section-heading">Scope of Work</h2>
+            <div class="section-content">
+              <p><strong>Phase 1 — Final Technical Validation (Included)</strong></p>
+              <ul>
+                <li>Confirm login/session persistence behaviour</li>
+                <li>Validate mobile dashboard flows</li>
+                <li>Identify any minor mobile UX fixes (if required)</li>
+                <li>Lock final build configuration</li>
+              </ul>
+
+              <p><strong>Phase 2 — App Build &amp; Deployment</strong></p>
+              <ul>
+                <li>iOS &amp; Android app wrapper build</li>
+                <li>Session persistence optimisation</li>
+                <li>App branding (icon, splash, name)</li>
+                <li>Internal QA testing</li>
+                <li>App Store &amp; Google Play submission support</li>
+                <li>Client handover</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <article id="timeline" class="card section">
+          <div class="section-stripe"></div>
+          <div class="section-body">
+            <h2 class="section-heading">Timeline</h2>
+            <div class="section-content">
+              <table>
+                <thead>
+                <tr>
+                  <th>Activity</th>
+                  <th>Timeframe</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                  <td>Final validation</td>
+                  <td>1–2 business days</td>
+                </tr>
+                <tr>
+                  <td>App build &amp; testing</td>
+                  <td>7–9 business days</td>
+                </tr>
+                <tr>
+                  <td>App Store review</td>
+                  <td>3–10 business days (external)</td>
+                </tr>
+                </tbody>
+              </table>
+              <p><strong>Estimated total delivery:</strong> ~2 weeks (excluding store review variability)</p>
+            </div>
+          </div>
+        </article>
+
+        <article id="investment" class="card section">
+          <div class="section-stripe"></div>
+          <div class="section-body">
+            <h2 class="section-heading">Investment</h2>
+            <div class="section-content">
+              <p><strong>One-Off Build Cost</strong></p>
+              <p><strong>AUD $1,800 – $3,000</strong><br>(final figure confirmed after validation of any mobile UI adjustments)</p>
+            </div>
+          </div>
+        </article>
+
+        <article id="ongoing" class="card section">
+          <div class="section-stripe"></div>
+          <div class="section-body">
+            <h2 class="section-heading">Ongoing Costs (Paid Directly by Client)</h2>
+            <div class="section-content">
+              <table>
+                <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Cost</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                  <td>Apple Developer Account</td>
+                  <td>~$150 AUD / year</td>
+                </tr>
+                <tr>
+                  <td>Google Play Developer Account</td>
+                  <td>~$40 AUD (one-off)</td>
+                </tr>
+                <tr>
+                  <td>Brilliant Directories</td>
+                  <td>Existing plan (unchanged)</td>
+                </tr>
+                <tr>
+                  <td>Nex-a support</td>
+                  <td>Optional, ad-hoc or retainer</td>
+                </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </article>
+
+        <article id="pros-cons" class="card section">
+          <div class="section-stripe"></div>
+          <div class="section-body">
+            <h2 class="section-heading">Pros &amp; Considerations</h2>
+            <div class="section-content">
+              <p><strong>Benefits</strong></p>
+              <ul>
+                <li>Fastest route to a real mobile app</li>
+                <li>No rebuild or platform migration</li>
+                <li>Members remain logged in</li>
+                <li>Low upfront and ongoing costs</li>
+                <li>Proven approach (BNI-style apps)</li>
+              </ul>
+
+              <p><strong>Considerations</strong></p>
+              <ul>
+                <li>UI mirrors the existing web experience</li>
+                <li>Dependent on Brilliant Directories’ platform capabilities</li>
+                <li>App store approvals are outside our control</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <article id="enhancements" class="card section">
+          <div class="section-stripe"></div>
+          <div class="section-body">
+            <h2 class="section-heading">Optional Future Enhancements (Post-Launch)</h2>
+            <div class="section-content">
+              <ul>
+                <li>Push notifications</li>
+                <li>Deep links to referrals / dashboard</li>
+                <li>Usage analytics</li>
+                <li>UI refinements for mobile</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <article id="next-steps" class="card section">
+          <div class="section-stripe"></div>
+          <div class="section-body">
+            <h2 class="section-heading">Next Step</h2>
+            <div class="section-content">
+              <p>Confirm approval to proceed and preferred app name/branding.<br>Build can commence immediately.</p>
+
+              <div class="actions-row">
+                <a
+                        href="mailto:hello@nex-a.com.au?subject=Approval%20-%20BeConnected%20World%20Mobile%20App&body=Hi%20Nex-a%2C%0A%0AWe%20approve%20the%20BeConnected%20World%20Mobile%20App%20project%20to%20proceed.%0A%0APreferred%20app%20name%3A%20%5BInsert%20final%20name%5D%0A%0ARegards%2C%0AJay"
+                        class="btn"
+                >
+                  Email approval
+                  <span class="kb">reply “yes”</span>
+                </a>
+                <a href="javascript:window.print()" class="btn outline">
+                  Print / Save as PDF
+                </a>
+              </div>
+
+              <div class="callout" style="margin-top: 16px">
+                <div class="callout-icon">✓</div>
+                <div>
+                  Once approved, you will receive an agreement and deposit invoice. Once the deposit is paid, Nex-a will start with final validation and then moving to build, QA and store submissions (please cater for public holidays).
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </article>
+
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+  // Simple TOC active state on scroll
+  (function () {
+    const links = Array.from(document.querySelectorAll(".toc-link"));
+    const sections = links
+            .map((link) => {
+              const id = link.getAttribute("data-target");
+              const el = document.getElementById(id);
+              return { id, link, el };
+            })
+            .filter((x) => x.el);
+
+    function onScroll() {
+      const offset = 120;
+      let activeId = null;
+
+      for (const item of sections) {
+        const rect = item.el.getBoundingClientRect();
+        if (rect.top - offset <= 0) {
+          activeId = item.id;
+        }
+      }
+      if (!activeId) activeId = sections[0]?.id;
+
+      sections.forEach((item) => {
+        if (item.id === activeId) item.link.classList.add("active");
+        else item.link.classList.remove("active");
+      });
+    }
+
+    links.forEach((link) => {
+      link.addEventListener("click", (e) => {
+        e.preventDefault();
+        const targetId = link.getAttribute("data-target");
+        const targetEl = document.getElementById(targetId);
+        if (targetEl) {
+          const top = window.pageYOffset + targetEl.getBoundingClientRect().top - 80;
+          window.scrollTo({ top, behavior: "smooth" });
+        }
+      });
+    });
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+  })();
+</script>
+</body>
+</html>
